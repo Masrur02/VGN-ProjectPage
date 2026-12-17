@@ -1,267 +1,242 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="description" content="VGN: Value-Guided Navigation from RGB for Robot Motion Planning">
-  <meta name="keywords" content="VGN, visual navigation, robot navigation, traversability, cost-to-go">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="VGN learns traversability-aware, goal-conditioned cost-to-go representations from monocular RGB, without learning from trajectories." />
   <title>VGN: Value-Guided Navigation from RGB for Robot Motion Planning</title>
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
-  <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,500,600,700&amp;display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/css/style.css?v=20261117e" />
 </head>
 <body>
+  <a class="skip-link" href="#tldr">Skip to content</a>
 
-<nav class="navbar" role="navigation" aria-label="main navigation">
-  <div class="navbar-brand">
-    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
-      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-    </a>
-  </div>
-  <div class="navbar-menu">
-    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
-      <div class="navbar-item has-dropdown is-hoverable">
-        <a class="navbar-link">More Research</a>
-        <div class="navbar-dropdown">
-          <a class="navbar-item" href="#abstract">Abstract</a>
-          <a class="navbar-item" href="#approach">Approach</a>
-          <a class="navbar-item" href="#experiments">Experiments</a>
-          <a class="navbar-item" href="#BibTeX">BibTeX</a>
-        </div>
+  <nav class="topnav" aria-label="Primary">
+    <div class="wrap topnav-inner">
+      <a class="topnav-brand" href="#top">VGN</a>
+      <div class="nav-center">
+        <a href="#tldr">Overview</a>
+        <a href="#how">Method</a>
+        <a href="#demos">Demos</a>
       </div>
     </div>
-  </div>
-</nav>
+  </nav>
 
-<section class="hero">
-  <div class="hero-body">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-2 publication-title">VGN: Value-Guided Navigation from RGB for Robot Motion Planning</h1>
-          <div class="column has-text-centered">
-            <div class="publication-links">
-  <span class="link-block"><span class="button is-normal is-rounded is-dark is-static"><span class="icon"><i class="fas fa-file-pdf"></i></span><span>Paper</span></span></span>
-  <span class="link-block"><span class="button is-normal is-rounded is-dark is-static"><span class="icon"><i class="ai ai-arxiv"></i></span><span>arXiv</span></span></span>
-  <span class="link-block"><a href="https://github.com/Masrur02/VGN" target="_blank" rel="noopener noreferrer" class="external-link button is-normal is-rounded is-dark"><span class="icon"><i class="fab fa-github"></i></span><span>Code</span></a></span>
-  <span class="link-block"><a href="#BibTeX" class="external-link button is-normal is-rounded is-dark"><span class="icon"><i class="fas fa-quote-left"></i></span><span>BibTeX</span></a></span>
-</div>
-</div>
-</div>
+  <main id="top">
+    <!-- ============ Hero ============ -->
+    <header class="hero wrap">
+      <h1 class="headline"><span class="accent">VGN</span>: Value-Guided Navigation from RGB<br class="br-wide" /> for Robot Motion Planning</h1>
+      <p class="subhead">From static RGB images to robot-usable planning knowledge for reliable visual navigation.</p>
+
+      <div class="link-row">
+        <a class="pill primary" href="paper.pdf">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5"/></svg>
+          Paper
+        </a>
+        <a class="pill" href="https://openreview.net/forum?id=nhWwjvB9aj&amp;noteId=h6zpuAu4xY" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H8l-4 4zM8 8h8M8 12h5"/></svg>
+          OpenReview
+        </a>
+        <a class="pill" href="#video">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          Video
+        </a>
+        <a class="pill" href="https://github.com/Masrur02/VGN" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l-6-6 6-6M15 6l6 6-6 6"/></svg>
+          Code
+        </a>
+        <a class="pill" href="#bibtex">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg>
+          BibTeX
+        </a>
       </div>
-    </div>
-  </div>
-</section>
 
-<section class="section" id="abstract">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified">
-<p>Visual navigation from monocular RGB observations remains challenging due to the need for reliable scene understanding and safe decision-making in diverse real-world environments. Existing modular approaches often depend on additional sensing or interaction-heavy pipelines for reliable traversability estimation, while end-to-end methods typically infer navigation-relevant structure indirectly through trajectory-centric supervision. Motivated by these observations, we propose Value-Guided Navigation (VGN), an RGB-based framework for learning dense traversability-aware and goal-conditioned planning representations for downstream navigation. To achieve this, we leverage vision foundation models together with classical planning algorithms to generate dense traversability and cost-to-go pseudo-labels directly from static RGB images. This supervision is generated without trajectory supervision or robot interaction and is used to train the student planning representation model. The learned representation is planner-agnostic and can be integrated with multiple downstream planning mechanisms. Experiments across multiple outdoor datasets, closed-loop simulation environments, and real-world deployment on a Unitree Go2 robot demonstrate effective RGB-based traversability estimation and local motion planning.</p>
-</div>
+      <ul class="check-chips" aria-label="What VGN does not need">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>No trajectory supervision</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>No reinforcement learning</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>No robot interaction for training</li>
+      </ul>
+    </header>
+
+    <!-- ============ Main video ============ -->
+    <section id="video" class="wrap teaser">
+      <div class="video-frame yt-frame">
+        <iframe src="https://www.youtube-nocookie.com/embed/WcazON65kcc?rel=0&amp;playsinline=1" title="VGN project video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       </div>
-    </div>
+    </section>
 
-    <div class="columns is-centered has-text-centered" id="video">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Video</h2>
-        <div class="publication-video"><iframe src="https://www.youtube.com/embed/gRLV5RqoNBw?rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-          </div>
+    <!-- ============ TL;DR ============ -->
+    <section id="tldr" class="wrap">
+      <div class="tldr2">
+        <div class="tldr2-label">TL;DR</div>
+        <div class="tldr2-body">
+          <p class="tldr2-lead">Instead of learning how robots <em>have</em> moved, VGN learns how they <em>can</em> move.</p>
+          <p>It turns static RGB images into traversability and goal-conditioned cost-to-go (CTG) supervision using vision foundation models and classical planning, then learns to predict them from RGB alone.</p>
         </div>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-<section class="section" id="approach">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-full-width">
-        <h2 class="title is-3">Approach</h2>
+    <!-- ============ Abstract ============ -->
+    <section id="abstract" class="wrap narrow abstract-block">
+      <h2 class="section-title">Abstract</h2>
+      <p class="abstract">Visual navigation from monocular RGB observations remains challenging due to the need for reliable scene understanding and safe decision-making in diverse real-world environments. Existing modular approaches often depend on additional sensing or interaction-heavy pipelines for reliable traversability estimation, while end-to-end methods typically infer navigation-relevant structure indirectly through trajectory-centric supervision. Motivated by these observations, we propose Value-Guided Navigation (VGN), an RGB-based framework for learning dense traversability-aware and goal-conditioned planning representations for downstream navigation. To achieve this, we leverage vision foundation models together with classical planning algorithms to generate dense traversability and cost-to-go pseudo-labels directly from static RGB images. This supervision is generated without trajectory supervision or robot interaction and is used to train the student planning representation model. The learned representation is planner-agnostic and can be integrated with multiple downstream planning mechanisms. Experiments across multiple outdoor datasets, closed-loop simulation environments, and real-world deployment on a Unitree Go2 robot demonstrate effective RGB-based traversability estimation and local motion planning.</p>
+    </section>
 
-        <div class="content has-text-justified">
-          <h3 class="title is-4">Motivation</h3>
-          <p>
-            Visual navigation from monocular RGB is attractive because cameras are inexpensive, information-rich,
-            and already available on most mobile robots. The challenge is that a robot must infer more than what is
-            visually present: it must understand which regions are physically traversable, how that traversability
-            should influence motion toward a particular goal, and how to turn those visual cues into a safe plan.
-            Classical modular pipelines make this structure explicit, but reliable traversability estimation often
-            depends on additional sensing, temporal aggregation, robot interaction, or carefully engineered mapping
-            components. These requirements can make perception and planning stacks heavier and harder to scale across
-            diverse environments.
-          </p>
-          <p>
-            End-to-end navigation methods take the opposite route by learning actions, waypoints, or trajectories
-            directly from visual observations. Although these systems can be highly reactive, navigation-relevant
-            scene structure is usually learned indirectly through demonstrations, reinforcement learning, or
-            optimization trajectories. VGN targets a middle ground between these two paradigms: rather than predicting
-            only a trajectory, it learns an explicit, dense planning representation from static RGB imagery. The key
-            representation is a goal-conditioned cost-to-go (CTG) field, which preserves spatial planning structure,
-            changes naturally with the target location, and remains usable by different downstream planners.
-          </p>
-        </div>
+    <!-- ============ How VGN works ============ -->
+    <section id="how" class="section section-tint">
+      <div class="wrap">
+        <h2 class="section-title">How VGN Works</h2>
 
-        <div class="concept-pipeline" aria-label="VGN planning representation">
-          <div class="concept-node node-rgb">
-            <span class="concept-title">RGB</span>
-            <span class="concept-subtitle">Monocular observation</span>
-          </div>
-          <div class="concept-arrow">→</div>
-          <div class="concept-node node-trav">
-            <span class="concept-title">Traversability</span>
-            <span class="concept-subtitle">Dense terrain feasibility</span>
-          </div>
-          <div class="concept-arrow">→</div>
-          <div class="concept-node node-ctg">
-            <span class="concept-title">Goal-conditioned CTG</span>
-            <span class="concept-subtitle">Dense planning value</span>
-          </div>
-          <div class="concept-arrow">→</div>
-          <div class="concept-node node-plan">
-            <span class="concept-title">Planner</span>
-            <span class="concept-subtitle">Graph / Gradient / Sampling</span>
-          </div>
-        </div>
-
-        <div class="content has-text-justified">
-          <h3 class="title is-4">VGN</h3>
-          <p>
-            VGN converts a monocular RGB observation into an explicit planning representation instead of directly regressing a trajectory. During training, a teacher first grounds semantic regions in the image and maps those regions to traversability costs. A projected image-space goal is then introduced, and classical planning propagates this information through the traversability field to produce a dense goal-conditioned CTG target. In parallel, the student learns semantic structure from the teacher while predicting its own dense traversability map.
-          </p>
-          <p>
-            The predicted traversability map is combined with the current projected goal by the CTG head, allowing the student to infer how costly or desirable each image region is with respect to that particular destination. Once training is complete, the teacher and classical supervision pipeline are discarded. At deployment, the robot needs only the current RGB image and point goal: the student predicts traversability and the goal-conditioned CTG in a single feed-forward pass, and a lightweight planner turns this representation into a local image-space path and motion commands.
-          </p>
-          <p>
-            Because VGN learns a dense planning representation rather than a planner-specific action output, the same prediction can be reused by different downstream mechanisms. We evaluate explicit graph search, direct CTG-gradient rollout, and gradient-guided sampling, allowing the perception model and planner to remain modular while sharing the same learned navigation representation.
-          </p>
-        </div>
-
-        <figure class="method-figure">
-          <img class="paper-overview" src="./static/images/VGN_method.webp"
-               alt="VGN training and inference framework">
+        <div class="how-stack">
+          <figure class="fig zoomable wide-fig pipeline-fig" tabindex="0">
+          <img src="static/images/framework.webp" alt="VGN pipeline: training framework with teacher and student stages, and inference framework on the robot" loading="lazy" />
         </figure>
 
-        <div class="columns is-centered has-text-centered goal-video-block">
-          <div class="column is-four-fifths">
-            <h3 class="title is-4">Goal-Conditioned Planning</h3>
-            <div class="publication-video">
-              <iframe src="https://www.youtube.com/embed/8OezV6b8ycg?rel=0"
-                      frameborder="0"
-                      allow="autoplay; encrypted-media; picture-in-picture"
-                      allowfullscreen></iframe>
+          <aside class="contrib-card" aria-label="Key contributions">
+            <h3>Key Contributions</h3>
+            <div class="contribs"><div class="contrib">
+              <span class="contrib-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/></svg></span>
+              <div><strong>Robot-usable supervision</strong><p>Generate traversability and CTG from static RGB images (no robot data).</p></div>
             </div>
-            <p class="figure-caption">
-              The traversability prediction stays fixed while changing the goal produces a different CTG field,
-              allowing the planning representation to adapt to the desired destination.
-            </p>
+            <div class="contrib">
+              <span class="contrib-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></span>
+              <div><strong>Goal-directed planning representation</strong><p>Learn where to move and how to reach a goal, without learning trajectories.</p></div>
+            </div>
+            <div class="contrib">
+              <span class="contrib-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="6" r="2.2"/><circle cx="19" cy="16" r="2.2"/><circle cx="9" cy="13" r="2.2"/><path d="M6.6 16.5 7.6 14.7M10.2 11 11 8.1M13.8 7.2l4 6.7M11.2 13.4l5.6 2"/></svg></span>
+              <div><strong>Planner-agnostic and practical</strong><p>Works with multiple planners and deploys on a real robot (Unitree Go2).</p></div>
+            </div></div>
+          </aside>
+        </div>
+
+        <h3 class="bar-heading">Learn Planning Structure from RGB</h3>
+        <div class="module-row">
+            <figure class="module zoomable" tabindex="0">
+              <div class="module-img"><img src="static/images/semantic_distillation.webp" alt="Semantic distillation module" loading="lazy" /></div>
+              <figcaption><strong>Semantic distillation</strong>Align the student's region features with the teacher's terrain semantics.</figcaption>
+            </figure>
+            <figure class="module">
+              <div class="module-img">
+              <svg class="trav-fig" viewBox="0 0 600 330" role="img" aria-label="Traversability head: features pass through three 1 by 1 convolutions, then upsampling and a sigmoid give the traversability map">
+                <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker></defs>
+                <g class="cube" fill="#d3e3c6" stroke="#3f6b35" stroke-width="2">
+                  <rect x="20" y="130" width="25" height="25"/><rect x="45" y="130" width="25" height="25"/><rect x="70" y="130" width="25" height="25"/>
+                  <rect x="20" y="155" width="25" height="25"/><rect x="45" y="155" width="25" height="25"/><rect x="70" y="155" width="25" height="25"/>
+                  <rect x="20" y="180" width="25" height="25"/><rect x="45" y="180" width="25" height="25"/><rect x="70" y="180" width="25" height="25"/>
+                  <polygon points="20,130 40,110 65,110 45,130"/><polygon points="45,130 65,110 90,110 70,130"/><polygon points="70,130 90,110 115,110 95,130"/>
+                  <polygon points="95,130 115,110 115,135 95,155"/><polygon points="95,155 115,135 115,160 95,180"/><polygon points="95,180 115,160 115,185 95,205"/>
+                </g>
+                <text x="68" y="236" class="sub">Features</text><text x="68" y="258" class="sub">(256 ch)</text>
+                <line x1="124" y1="165" x2="160" y2="165" class="ln" marker-end="url(#arr)"/>
+                <rect x="166" y="14" width="210" height="302" rx="12" class="group"/>
+                <text x="271" y="40" class="grp">Trav head</text>
+                <g class="conv"><rect x="190" y="58" width="162" height="62" rx="6"/><rect x="190" y="144" width="162" height="62" rx="6"/><rect x="190" y="230" width="162" height="62" rx="6"/></g>
+                <text x="271" y="85" class="box">1×1 Conv + ReLU</text><text x="271" y="108" class="sub">256 → 128</text>
+                <text x="271" y="171" class="box">1×1 Conv + ReLU</text><text x="271" y="194" class="sub">128 → 64</text>
+                <text x="271" y="257" class="box">1×1 Conv</text><text x="271" y="280" class="sub">64 → 1</text>
+                <line x1="271" y1="120" x2="271" y2="140" class="ln" marker-end="url(#arr)"/>
+                <line x1="271" y1="206" x2="271" y2="226" class="ln" marker-end="url(#arr)"/>
+                <path d="M352 261 H398 V165 H426" class="ln" fill="none" marker-end="url(#arr)"/>
+                <text x="510" y="290" class="tiny">upsample + sigmoid</text>
+                <rect x="432" y="70" width="156" height="190" class="mapframe"/>
+                <text x="510" y="96" class="lbl">Trav Map</text>
+                <image href="static/images/trav_map_sample.png" x="442" y="106" width="136" height="144" preserveAspectRatio="none"/>
+              </svg>
+              </div>
+              <figcaption><strong>Traversability head</strong>Predict a dense traversability map from a single image.</figcaption>
+            </figure>
+            <figure class="module zoomable" tabindex="0">
+              <div class="module-img"><img src="static/images/ctg_head.webp" alt="Goal-conditioned cost-to-go head" loading="lazy" /></div>
+              <figcaption><strong>Cost-to-go head</strong>Fuse traversability with the goal to predict a goal-conditioned cost-to-go map.</figcaption>
+            </figure>
+          </div>
+      </div>
+    </section>
+
+    <!-- ============ Videos ============ -->
+    <section id="demos" class="section">
+      <div class="wrap">
+        <h2 class="section-title">VGN in Action</h2>
+
+        <div class="seg-tabs" role="tablist" aria-label="Video sets">
+          <button class="seg-tab active" id="tab-sim" role="tab" aria-selected="true" aria-controls="list-sim" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            Simulation
+          </button>
+          <button class="seg-tab" id="tab-real" role="tab" aria-selected="false" aria-controls="list-real" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h11l3-4h2M6 14v5M13 14v5M7 10l2-4h5l1 4"/></svg>
+            Real World
+          </button>
+        </div>
+
+        <div class="demo-layout">
+          <div class="stage">
+            <div class="video-frame yt-frame"><div class="yt-slot"></div></div>
+            <p class="stage-caption"><span class="clip-tag"></span> <span class="stage-title"></span></p>
+          </div>
+          <div class="demo-lists">
+            <div class="thumb-group" id="list-sim" role="tabpanel" aria-labelledby="tab-sim">
+              <h4><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Simulation <span>(Isaac Sim &amp; CMU simulator)</span></h4>
+              <div class="thumbs">
+              <button class="thumb active" type="button" data-yt="79Wb34PJ8HM" data-title="CMU forest" data-tag="CMU Sim"><img src="static/images/simulation-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">CMU forest</span></button>
+              <button class="thumb" type="button" data-yt="5ny6ljHG4zw" data-title="Isaac forest 1" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-1-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 1</span></button>
+              <button class="thumb" type="button" data-yt="b1jAsqbWgaY" data-title="Isaac forest 2" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-2-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 2</span></button>
+              <button class="thumb" type="button" data-yt="KX0VGTX8x7c" data-title="Isaac forest 3" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-3-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 3</span></button>
+              <button class="thumb" type="button" data-yt="kVJkPhwHgKY" data-title="Isaac forest 4" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-4-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 4</span></button>
+              <button class="thumb" type="button" data-yt="FtaqnRIypNo" data-title="Isaac forest 5" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-5-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 5</span></button>
+              <button class="thumb" type="button" data-yt="n1WncWy_D18" data-title="Isaac forest 6" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-6-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 6</span></button>
+              <button class="thumb" type="button" data-yt="A7sHXl96n14" data-title="Isaac forest 7" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-7-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 7</span></button>
+              <button class="thumb" type="button" data-yt="iG6o899ljL8" data-title="Isaac forest 8" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-8-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 8</span></button>
+              <button class="thumb" type="button" data-yt="bVudba7cJ4Y" data-title="Isaac forest 9" data-tag="Isaac Sim"><img src="static/images/vgn-isaac-9-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Isaac forest 9</span></button>
+              </div>
+            </div>
+            <div class="thumb-group" id="list-real" role="tabpanel" aria-labelledby="tab-real" hidden>
+              <h4><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h11l3-4h2M6 14v5M13 14v5M7 10l2-4h5l1 4"/></svg>Real World <span>(Unitree Go2)</span></h4>
+              <div class="thumbs">
+              <button class="thumb active" type="button" data-yt="0i0Zw81dGuM" data-title="Narrow forest trail" data-tag="Real World"><img src="static/images/forest-trail-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Narrow forest trail</span></button>
+              <button class="thumb" type="button" data-yt="zx7VHTQwbDA" data-title="Around a tree &amp; rocks" data-tag="Real World"><img src="static/images/outdoor-trail-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Around a tree &amp; rocks</span></button>
+              <button class="thumb" type="button" data-yt="rFzRoMr20zQ" data-title="Cluttered trees" data-tag="Real World"><img src="static/images/outdoor-obstacle-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Cluttered trees</span></button>
+              <button class="thumb" type="button" data-yt="LIC9VybS67c" data-title="Open lawn" data-tag="Real World"><img src="static/images/park-trees-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Open lawn</span></button>
+              <button class="thumb" type="button" data-yt="xXgu1c9TQ_M" data-title="Indoor corridor" data-tag="Real World"><img src="static/images/indoor-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Indoor corridor</span></button>
+              <button class="thumb" type="button" data-yt="Dd7idkMBWRI" data-title="Evening path" data-tag="Real World"><img src="static/images/evening-poster.jpg" alt="" loading="lazy" /><span class="thumb-label">Evening path</span></button>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="content has-text-justified">
-          <h3 class="title is-4">Dataset</h3>
-          <p>
-            We train VGN using static RGB imagery and evaluate cross-environment generalization on RUGD, RELLIS,
-            GOOSE, NaviTrace, and Cityscapes. Beyond representation quality, we evaluate complete closed-loop
-            navigation in Forest and City simulation environments and deploy the learned system on a Unitree Go2
-            across outdoor, cluttered, indoor, narrow-trail, and low-light conditions.
-          </p>
+    <!-- ============ BibTeX ============ -->
+    <section id="bibtex" class="section section-tint">
+      <div class="wrap narrow">
+        <h2 class="section-title">BibTeX</h2>
+        <div class="bibtex">
+          <button id="copyBib" class="copy-btn" type="button">Copy</button>
+<pre id="bib">@inproceedings{anonymous2027vgn,
+  title     = {VGN: Value-Guided Navigation from RGB for Robot Motion Planning},
+  author    = {Anonymous},
+  booktitle = {Under review},
+  year      = {2027}
+}</pre>
         </div>
       </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>VGN · Value-Guided Navigation from RGB for Robot Motion Planning</p>
+      <p class="muted">Layout inspired by the <a href="https://nerfies.github.io/">Nerfies</a> project page template.</p>
     </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Expanded figure">
+    <button class="lightbox-close" type="button" aria-label="Close">×</button>
+    <img alt="" />
   </div>
-</section>
 
-<section class="section" id="experiments">
-  <div class="container is-max-desktop">
-    <div class="columns is-centered">
-      <div class="column is-full-width">
-        <h2 class="title is-3">Experiments</h2>
-
-        <h3 class="title is-4">Cross-environment generalization</h3>
-        <div class="content has-text-justified">
-          <p>Training on RUGD transfers to multiple unseen outdoor and urban datasets.</p>
-        </div>
-        <div class="table-container">
-          <table class="table is-fullwidth is-hoverable result-table">
-            <thead><tr><th>Train → Test</th><th>Trav. MAE ↓</th><th>IoU@0.5 ↑</th><th>CTG Corr. ↑</th></tr></thead>
-            <tbody>
-              <tr><td>RUGD → RUGD</td><td>0.037</td><td>0.933</td><td>0.952</td></tr>
-              <tr><td>RUGD → RELLIS</td><td>0.060</td><td>0.880</td><td><b>0.968</b></td></tr>
-              <tr><td>RUGD → GOOSE</td><td>0.073</td><td>0.816</td><td>0.864</td></tr>
-              <tr><td>RUGD → NaviTrace</td><td>0.098</td><td>0.764</td><td>0.775</td></tr>
-              <tr><td>RUGD → Cityscapes</td><td>0.050</td><td>0.915</td><td>0.920</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 class="title is-4">Closed-loop navigation</h3>
-        <div class="table-container">
-          <table class="table is-fullwidth is-hoverable result-table">
-            <thead><tr><th>Method</th><th>Forest Success ↑</th><th>Forest SPL ↑</th><th>City Success ↑</th><th>City SPL ↑</th></tr></thead>
-            <tbody>
-              <tr><td>iPlanner</td><td>64%</td><td>0.639</td><td>65%</td><td>0.649</td></tr>
-              <tr><td>ViPlanner</td><td>55%</td><td>0.546</td><td>70%</td><td>0.699</td></tr>
-              <tr><td>POVNav</td><td>55%</td><td>0.465</td><td>21%</td><td>0.173</td></tr>
-              <tr class="vgn-row"><td><b>VGN (graph search)</b></td><td><b>80%</b></td><td>0.682</td><td>68%</td><td>0.659</td></tr>
-              <tr class="vgn-row"><td><b>VGN (direct gradient)</b></td><td>68%</td><td>0.853</td><td><b>71%</b></td><td>0.957</td></tr>
-              <tr class="vgn-row"><td><b>VGN (gradient sampling)</b></td><td>65%</td><td><b>0.924</b></td><td>68%</td><td><b>0.989</b></td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3 class="title is-4">Navigation demonstrations</h3>
-        <div class="content has-text-justified">
-          <p>
-            The final page uses high-resolution videos arranged two per row, so each environment can
-            be inspected directly instead of only through the full project video.
-          </p>
-        </div>
-
-        <div class="demo-grid">
-<div class="demo-card"><div class="publication-video"><iframe src="https://www.youtube.com/embed/79Wb34PJ8HM?rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><h4 class="title is-5">Closed-loop Simulation</h4></div>
-<div class="demo-card"><div class="publication-video"><iframe src="https://www.youtube.com/embed/xXgu1c9TQ_M?rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><h4 class="title is-5">Indoor Navigation</h4></div>
-<div class="demo-card"><div class="publication-video"><iframe src="https://www.youtube.com/embed/zx7VHTQwbDA?rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><h4 class="title is-5">Cluttered Outdoor Scene 1</h4></div>
-<div class="demo-card"><div class="publication-video"><iframe src="https://www.youtube.com/embed/rFzRoMr20zQ?rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><h4 class="title is-5">Cluttered Outdoor Scene 2</h4></div>
-<div class="demo-card"><div class="publication-video"><iframe src="https://www.youtube.com/embed/LIC9VybS67c?rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><h4 class="title is-5">Park Navigation</h4></div>
-<div class="demo-card"><div class="publication-video"><iframe src="https://www.youtube.com/embed/Dd7idkMBWRI?rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><h4 class="title is-5">Night Navigation</h4></div>
-<div class="demo-card"><div class="publication-video"><iframe src="https://www.youtube.com/embed/0i0Zw81dGuM?rel=0" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div><h4 class="title is-5">Narrow Trail</h4></div>
-</div>
-</div></div></div></section>
-
-<section class="section" id="BibTeX">
-  <div class="container is-max-desktop">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@inproceedings{anonymous2027vgn,
-  author    = {Anonymous Authors},
-  title     = {VGN: Value-Guided Navigation from RGB for Robot Motion Planning},
-  booktitle = {International Conference on Learning Representations},
-  year      = {2027},
-}</code></pre>
-  </div>
-</section>
-
-<br>
-<center class="is-size-10">
-  Website design adapted from
-  <a href="https://nerfies.github.io/" class="external-link"><span class="dnerf">Nerfies</span></a>
-  and the
-  <a href="https://github.com/model-base-reannotation/model-base-reannotation.github.io">Model-Based Reannotation project page</a>.
-</center>
-<br>
-
+  <script src="static/js/main.js?v=20261117e"></script>
 </body>
 </html>
