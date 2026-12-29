@@ -73,6 +73,12 @@ h1, h2, h3 { font-family: var(--title-font); color: #111827; }
   color: var(--accent); background: var(--accent-soft);
   border: 1px solid #b7e0da; border-radius: 999px; padding: 3px 12px;
 }
+.conf-badge-row { margin: 0 0 14px; text-align: center; }
+.conf-badge {
+  display: inline-block; font-family: var(--title-font); font-weight: 700; font-size: 16px; letter-spacing: .08em;
+  color: #fff; background: linear-gradient(90deg, #7c3aed, #db2777 55%, #f59e0b);
+  padding: 6px 18px; border-radius: 8px; box-shadow: 0 3px 10px rgba(219, 39, 119, .28);
+}
 .link-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
 .pill {
   display: inline-flex; align-items: center; gap: 8px;
